@@ -27,6 +27,9 @@ public class Appointment {
     private String timeSlot;    // grooming only
     private String notes;
     private String status = "PENDING";
+    private String appliedPromotionId;
+    private String appliedPromotionTitle;
+    private Integer discountPercent = 0;
 
     @CreatedDate
     private Instant createdAt;
@@ -58,6 +61,13 @@ public class Appointment {
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public String getAppliedPromotionId() { return appliedPromotionId; }
+    public void setAppliedPromotionId(String appliedPromotionId) { this.appliedPromotionId = appliedPromotionId; }
+    public String getAppliedPromotionTitle() { return appliedPromotionTitle; }
+    public void setAppliedPromotionTitle(String appliedPromotionTitle) { this.appliedPromotionTitle = appliedPromotionTitle; }
+    public Integer getDiscountPercent() { return discountPercent; }
+    public void setDiscountPercent(Integer discountPercent) { this.discountPercent = discountPercent; }
 
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }

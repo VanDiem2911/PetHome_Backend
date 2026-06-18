@@ -2,8 +2,13 @@ package com.petshop.config;
 
 import com.petshop.model.Product;
 import com.petshop.model.News;
+import com.petshop.model.PetService;
+import com.petshop.model.Promotion;
+import com.petshop.model.PromotionTier;
 import com.petshop.repository.ProductRepository;
 import com.petshop.repository.NewsRepository;
+import com.petshop.repository.PetServiceRepository;
+import com.petshop.repository.PromotionRepository;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Set;
@@ -15,11 +20,17 @@ import org.springframework.stereotype.Component;
 public class DataSeeder implements CommandLineRunner {
     private final ProductRepository productRepository;
     private final NewsRepository newsRepository;
+    private final PetServiceRepository petServiceRepository;
+    private final PromotionRepository promotionRepository;
     private final boolean seedEnabled;
 
-    public DataSeeder(ProductRepository productRepository, NewsRepository newsRepository, @Value("${app.seed.enabled}") boolean seedEnabled) {
+    public DataSeeder(ProductRepository productRepository, NewsRepository newsRepository,
+                      PetServiceRepository petServiceRepository, PromotionRepository promotionRepository,
+                      @Value("${app.seed.enabled}") boolean seedEnabled) {
         this.productRepository = productRepository;
         this.newsRepository = newsRepository;
+        this.petServiceRepository = petServiceRepository;
+        this.promotionRepository = promotionRepository;
         this.seedEnabled = seedEnabled;
     }
 
@@ -72,6 +83,69 @@ public class DataSeeder implements CommandLineRunner {
                             "https://images.unsplash.com/photo-1535268647977-a403b69fc756?w=800&auto=format&fit=crop")
             ));
         }
+
+        if (petServiceRepository.count() == 0) {
+            petServiceRepository.saveAll(List.of(
+                    service("grooming", "Tắm rửa & Vệ sinh", null, "Tùy loại", "lượt",
+                            "Dịch vụ tắm rửa, tỉa lông và vệ sinh chuyên nghiệp.", List.of("Tắm & sấy khô", "Cắt tỉa lông", "Vệ sinh tai", "Cắt móng"),
+                            List.of("/pet.jpg", "/pet1.jpg", "/pet2.jpg"), 1),
+                    service("boarding", "Trông giữ thú cưng", 250000, null, "ngày",
+                            "Không gian lưu trú sạch sẽ, an toàn khi bạn vắng nhà.", List.of("Chuồng riêng rộng rãi", "Cho ăn hàng ngày", "Vận động", "Giám sát 24/7"),
+                            List.of("/Pethome.jpg", "/Pethome1.jpg", "/Pethome2.jpg"), 2),
+                    service("home_service", "Dịch vụ tại nhà", null, "Tùy loại", "lượt",
+                            "Chăm sóc và vệ sinh thú cưng ngay tại nhà.", List.of("Tắm tại chỗ", "Vệ sinh tai và móng", "Tỉa lông", "Phục vụ tận nơi"),
+                            List.of("/Home_service.png", "/Home_service1.png", "/Home_service2.png"), 3)
+            ));
+        }
+
+        if (promotionRepository.count() == 0) {
+            Promotion promotion = new Promotion();
+            promotion.setTitle("Đặt lịch trước — Giảm 10%");
+            promotion.setDescription("Đặt lịch trước ít nhất 24 giờ để nhận ưu đãi trên hóa đơn dịch vụ.");
+            promotion.setDiscountPercent(10);
+            promotion.setServiceCode("grooming");
+            promotion.setPromotionType("PREBOOK");
+            promotion.setAdvanceHours(24);
+            promotion.setActive(true);
+            promotionRepository.save(promotion);
+
+        }
+
+        if (!promotionRepository.existsByServiceCode("boarding")) {
+            Promotion boarding = new Promotion();
+            boarding.setTitle("Ưu đãi trông giữ thú cưng");
+            boarding.setDescription("Gửi trông giữ càng lâu, chiết khấu càng cao.");
+            boarding.setDiscountPercent(15);
+            boarding.setServiceCode("boarding");
+            boarding.setPromotionType("LONG_STAY");
+            boarding.setTiers(List.of(tier(1, 3, 0), tier(4, 7, 5), tier(8, 14, 10), tier(15, null, 15)));
+            boarding.setActive(true);
+            promotionRepository.save(boarding);
+        }
+    }
+
+    private PromotionTier tier(int minDays, Integer maxDays, int discount) {
+        PromotionTier tier = new PromotionTier();
+        tier.setMinDays(minDays);
+        tier.setMaxDays(maxDays);
+        tier.setDiscountPercent(discount);
+        return tier;
+    }
+
+    private PetService service(String code, String title, Integer price, String priceLabel, String unit,
+                               String description, List<String> bullets, List<String> images, int sortOrder) {
+        PetService service = new PetService();
+        service.setCode(code);
+        service.setTitle(title);
+        service.setPrice(price == null ? null : BigDecimal.valueOf(price));
+        service.setPriceLabel(priceLabel);
+        service.setUnit(unit);
+        service.setDescription(description);
+        service.setBulletPoints(bullets);
+        service.setImageUrls(images);
+        service.setSortOrder(sortOrder);
+        service.setActive(true);
+        return service;
     }
 
     private News news(String title, String summary, String content, String imageUrl) {
